@@ -1,0 +1,16 @@
+# Build directory
+build/
+
+# Executables
+*.exe
+*.o
+*.obj
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+build.ninja
+
+# IDE files
+.vscode/
