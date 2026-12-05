@@ -1,13 +1,17 @@
 #include <iostream>
+#include "cache/Cache.h"
 
 int main() {
 
-    std::cout << "================================\n";
-    std::cout << "       NEURALCACHE v1.0\n";
-    std::cout << "================================\n";
+    Cache myCache(3);
 
-    std::cout << "Intelligent Caching System\n";
-    std::cout << "Engine initialization successful.\n";
+    myCache.put("A", 100);
+    myCache.put("B", 200);
+    myCache.put("C", 300);
+
+    std::cout << "A: " << myCache.get("A") << std::endl;
+    std::cout << "B: " << myCache.get("B") << std::endl;
+    std::cout << "D: " << myCache.get("D") << std::endl;
 
     return 0;
 }
