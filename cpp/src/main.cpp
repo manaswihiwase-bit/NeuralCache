@@ -9,11 +9,13 @@ int main()
     myCache.put("B", 200);
     myCache.put("C", 300);
 
-    // Update A without changing its insertion order
-    myCache.put("A", 999);
+    // Access A to make it recently used
+    myCache.get("A");
 
-    // Insert D, which should evict A
+    // Insert D — B should be evicted
     myCache.put("D", 400);
+
+    std::cout << "After LRU eviction:\n";
 
     std::cout << "A: " << myCache.get("A") << std::endl;
     std::cout << "B: " << myCache.get("B") << std::endl;

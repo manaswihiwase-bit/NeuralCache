@@ -4,61 +4,150 @@
 #include <unordered_map>
 #include <string>
 #include <cstddef>
-#include <queue>
+#include "cache/node.h"
 
 class Cache
 {
 private:
-    std::unordered_map<std::string, int> storage;
+    std::unordered_map<std::string, Node*> storage;
+
     size_t capacity;
-    std::queue<std::string> insertionOrder;
+
+    Node* head;
+    Node* tail;
+
+    // Add node at the front
+    void addToFront(Node* node)
+    {
+        node->prev = nullptr;
+        node->next = head;
+
+        if (head != nullptr)
+        {
+            head->prev = node;
+        }
+
+        head = node;
+
+        if (tail == nullptr)
+        {
+            tail = node;
+        }
+    }
+
+    // Remove node from the list
+    void removeNode(Node* node)
+    {
+        if (node->prev != nullptr)
+        {
+            node->prev->next = node->next;
+        }
+        else
+        {
+            head = node->next;
+        }
+
+        if (node->next != nullptr)
+        {
+            node->next->prev = node->prev;
+        }
+        else
+        {
+            tail = node->prev;
+        }
+    }
+
+    // Move node to the front
+    void moveToFront(Node* node)
+    {
+        if (node == head)
+        {
+            return;
+        }
+
+        removeNode(node);
+        addToFront(node);
+    }
 
 public:
     // Constructor
     Cache(size_t cap)
+        : capacity(cap), head(nullptr), tail(nullptr)
     {
-        capacity = cap;
     }
 
-    // Insert or update an entry
-    void put(std::string key, int value)
+    // Disable copying to prevent double deletion
+    Cache(const Cache&) = delete;
+    Cache& operator=(const Cache&) = delete;
+
+    // Retrieve value
+    int get(const std::string& key)
     {
-        // Handle zero capacity
+        auto it = storage.find(key);
+
+        if (it == storage.end())
+        {
+            return -1;
+        }
+
+        Node* node = it->second;
+
+        moveToFront(node);
+
+        return node->value;
+    }
+
+    // Insert or update value
+    void put(const std::string& key, int value)
+    {
         if (capacity == 0)
         {
             return;
         }
 
+        auto it = storage.find(key);
+
         // Update existing key
-        if (storage.find(key) != storage.end())
+        if (it != storage.end())
         {
-            storage[key] = value;
+            Node* node = it->second;
+            node->value = value;
+
+            moveToFront(node);
             return;
         }
 
-        // FIFO eviction
-        if (storage.size() >= capacity)
+        // Create new node
+        Node* newNode = new Node(key, value);
+
+        addToFront(newNode);
+        storage[key] = newNode;
+
+        // Evict least recently used node
+        if (storage.size() > capacity)
         {
-            std::string oldestKey = insertionOrder.front();
+            Node* lruNode = tail;
 
-            insertionOrder.pop();
-            storage.erase(oldestKey);
+            storage.erase(lruNode->key);
+            removeNode(lruNode);
+
+            delete lruNode;
         }
-
-        // Insert new entry
-        storage[key] = value;
-        insertionOrder.push(key);
     }
 
-    // Retrieve an entry
-    int get(std::string key)
+    // Destructor
+    ~Cache()
     {
-        if (storage.find(key) != storage.end())
-        {
-            return storage[key];
-        }
+        Node* current = head;
 
-        return -1;
+        while (current != nullptr)
+        {
+            Node* nextNode = current->next;
+
+            delete current;
+
+            current = nextNode;
+        }
     }
 };
 
