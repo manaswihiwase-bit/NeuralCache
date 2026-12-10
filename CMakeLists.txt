@@ -16,3 +16,13 @@ add_executable(neuralcache
 target_include_directories(neuralcache PRIVATE
     cpp/include
 )
+enable_testing()
+add_executable(cache_tests
+    cpp/tests/cache_tests.cpp
+)
+
+target_include_directories(cache_tests PRIVATE
+    cpp/include
+)
+
+add_test(NAME CacheTests COMMAND cache_tests)

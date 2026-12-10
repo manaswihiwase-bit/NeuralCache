@@ -1,0 +1,89 @@
+#include <iostream>
+#include <cassert>
+#include "cache/cache.h"
+
+int main()
+{
+    // Test 1: Basic insertion and retrieval
+    Cache cache(3);
+
+    cache.put("A", 100);
+    assert(cache.get("A") == 100);
+
+    std::cout << "Test 1 Passed: Basic insertion and retrieval\n";
+
+    // Test 2: LRU eviction
+    cache.put("B", 200);
+    cache.put("C", 300);
+
+    cache.get("A");       // A becomes recently used
+    cache.put("D", 400);  // B should be evicted
+
+    assert(cache.get("B") == -1);
+    assert(cache.get("A") == 100);
+    assert(cache.get("C") == 300);
+    assert(cache.get("D") == 400);
+
+    std::cout << "Test 2 Passed: LRU eviction\n";
+
+        // Test 3: Zero capacity
+    Cache zeroCache(0);
+
+    zeroCache.put("A", 100);
+
+    assert(zeroCache.get("A") == -1);
+
+    std::cout << "Test 3 Passed: Zero capacity\n";
+
+
+    // Test 4: Capacity one
+    Cache smallCache(1);
+
+    smallCache.put("A", 100);
+    smallCache.put("B", 200);
+
+    assert(smallCache.get("A") == -1);
+    assert(smallCache.get("B") == 200);
+
+    std::cout << "Test 4 Passed: Capacity one\n";
+
+        // Test 5: Updating an existing key
+    Cache updateCache(2);
+
+    updateCache.put("A", 100);
+    updateCache.put("B", 200);
+
+    updateCache.put("A", 999);
+
+    assert(updateCache.get("A") == 999);
+
+    updateCache.put("C", 300);
+
+    assert(updateCache.get("B") == -1);
+    assert(updateCache.get("A") == 999);
+    assert(updateCache.get("C") == 300);
+
+    std::cout << "Test 5 Passed: Updating existing key\n";
+
+        // Test 6: Repeated access
+    Cache accessCache(3);
+
+    accessCache.put("A", 100);
+    accessCache.put("B", 200);
+    accessCache.put("C", 300);
+
+    accessCache.get("A");
+    accessCache.get("B");
+    accessCache.get("A");
+
+    accessCache.put("D", 400);
+
+    assert(accessCache.get("C") == -1);
+    assert(accessCache.get("A") == 100);
+    assert(accessCache.get("B") == 200);
+    assert(accessCache.get("D") == 400);
+
+    std::cout << "Test 6 Passed: Repeated access\n";
+
+    return 0;
+}
