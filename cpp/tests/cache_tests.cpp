@@ -1,6 +1,7 @@
 #include <iostream>
 #include <cassert>
 #include "cache/cache.h"
+#include "cache/lfu_cache.h"
 
 int main()
 {
@@ -16,8 +17,8 @@ int main()
     cache.put("B", 200);
     cache.put("C", 300);
 
-    cache.get("A");       // A becomes recently used
-    cache.put("D", 400);  // B should be evicted
+    cache.get("A");      // A becomes recently used
+    cache.put("D", 400); // B should be evicted
 
     assert(cache.get("B") == -1);
     assert(cache.get("A") == 100);
@@ -26,7 +27,7 @@ int main()
 
     std::cout << "Test 2 Passed: LRU eviction\n";
 
-        // Test 3: Zero capacity
+    // Test 3: Zero capacity
     Cache zeroCache(0);
 
     zeroCache.put("A", 100);
@@ -34,7 +35,6 @@ int main()
     assert(zeroCache.get("A") == -1);
 
     std::cout << "Test 3 Passed: Zero capacity\n";
-
 
     // Test 4: Capacity one
     Cache smallCache(1);
@@ -47,7 +47,7 @@ int main()
 
     std::cout << "Test 4 Passed: Capacity one\n";
 
-        // Test 5: Updating an existing key
+    // Test 5: Updating an existing key
     Cache updateCache(2);
 
     updateCache.put("A", 100);
@@ -65,7 +65,7 @@ int main()
 
     std::cout << "Test 5 Passed: Updating existing key\n";
 
-        // Test 6: Repeated access
+    // Test 6: Repeated access
     Cache accessCache(3);
 
     accessCache.put("A", 100);
@@ -84,6 +84,39 @@ int main()
     assert(accessCache.get("D") == 400);
 
     std::cout << "Test 6 Passed: Repeated access\n";
+
+    // Test 7: LFU eviction
+    LFUCache lfuCache(2);
+
+    lfuCache.put("A", 100);
+    lfuCache.put("B", 200);
+
+    lfuCache.get("A");
+
+    lfuCache.put("C", 300);
+
+    assert(lfuCache.get("B") == -1);
+    assert(lfuCache.get("A") == 100);
+    assert(lfuCache.get("C") == 300);
+
+    std::cout << "Test 7 Passed: LFU eviction\n";
+
+    // Test 8: LRU tie-breaker in LFU
+    LFUCache tieCache(2);
+
+    tieCache.put("A", 100);
+    tieCache.put("B", 200);
+
+    tieCache.get("A");
+    tieCache.get("B");
+
+    tieCache.put("C", 300);
+
+    assert(tieCache.get("A") == -1);
+    assert(tieCache.get("B") == 200);
+    assert(tieCache.get("C") == 300);
+
+    std::cout << "Test 8 Passed: LRU tie-breaker\n";
 
     return 0;
 }
