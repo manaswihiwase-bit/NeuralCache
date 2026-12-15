@@ -26,3 +26,10 @@ target_include_directories(cache_tests PRIVATE
 )
 
 add_test(NAME CacheTests COMMAND cache_tests)
+add_executable(cache_benchmark
+    benchmarks/cache_benchmark.cpp
+)
+
+target_include_directories(cache_benchmark PRIVATE
+    cpp/include
+)
