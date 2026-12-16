@@ -2,6 +2,7 @@
 #include <cassert>
 #include "cache/cache.h"
 #include "cache/lfu_cache.h"
+#include "cache/fifo_cache.h"
 
 int main()
 {
@@ -117,6 +118,22 @@ int main()
     assert(tieCache.get("C") == 300);
 
     std::cout << "Test 8 Passed: LRU tie-breaker\n";
+
+    // Test 9: FIFO eviction
+    FIFOCache fifoCache(2);
+
+    fifoCache.put("A", 100);
+    fifoCache.put("B", 200);
+
+    fifoCache.get("A"); // Access should NOT change insertion order
+
+    fifoCache.put("C", 300); // A should be evicted
+
+    assert(fifoCache.get("A") == -1);
+    assert(fifoCache.get("B") == 200);
+    assert(fifoCache.get("C") == 300);
+
+    std::cout << "Test 9 Passed: FIFO eviction\n";
 
     return 0;
 }
