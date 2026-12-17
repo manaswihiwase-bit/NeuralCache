@@ -135,5 +135,70 @@ int main()
 
     std::cout << "Test 9 Passed: FIFO eviction\n";
 
+    // Test 10: LFU zero capacity
+    LFUCache zeroLFU(0);
+
+    zeroLFU.put("A", 100);
+
+    assert(zeroLFU.get("A") == -1);
+
+    std::cout << "Test 10 Passed: LFU zero capacity\n";
+
+    // Test 11: FIFO zero capacity
+    FIFOCache zeroFIFO(0);
+
+    zeroFIFO.put("A", 100);
+
+    assert(zeroFIFO.get("A") == -1);
+
+    std::cout << "Test 11 Passed: FIFO zero capacity\n";
+
+    // Test 12: FIFO update existing key
+    FIFOCache updateFIFO(2);
+
+    updateFIFO.put("A", 100);
+    updateFIFO.put("B", 200);
+
+    updateFIFO.put("A", 999);
+
+    assert(updateFIFO.get("A") == 999);
+
+    updateFIFO.put("C", 300);
+
+    assert(updateFIFO.get("A") == -1);
+    assert(updateFIFO.get("B") == 200);
+    assert(updateFIFO.get("C") == 300);
+
+    std::cout << "Test 12 Passed: FIFO update existing key\n";
+
+    // Test 13: FIFO capacity one
+    FIFOCache smallFIFO(1);
+
+    smallFIFO.put("A", 100);
+    smallFIFO.put("B", 200);
+
+    assert(smallFIFO.get("A") == -1);
+    assert(smallFIFO.get("B") == 200);
+
+    std::cout << "Test 13 Passed: FIFO capacity one\n";
+    // Test 14: LFU update existing key
+    LFUCache updateLFU(2);
+
+    updateLFU.put("A", 100);
+    updateLFU.put("B", 200);
+
+    updateLFU.put("A", 999);
+
+    assert(updateLFU.get("A") == 999);
+
+    updateLFU.put("C", 300);
+
+    // B should be evicted because updating A increased its frequency
+    assert(updateLFU.get("B") == -1);
+    assert(updateLFU.get("A") == 999);
+    assert(updateLFU.get("C") == 300);
+
+    std::cout << "Test 14 Passed: LFU update existing key\n";
+
     return 0;
 }
